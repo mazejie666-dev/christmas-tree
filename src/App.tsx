@@ -421,13 +421,18 @@ const Experience = ({ sceneState, rotationSpeed }: { sceneState: 'CHAOS' | 'FORM
 
 // --- Gesture Controller ---
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const GestureController = ({ onGesture, onMove, onStatus, debugMode }: any) => {
+const GestureController = ({ onGesture, onMove, onStatus, debugMode, enabled }: any) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     let gestureRecognizer: GestureRecognizer;
     let requestRef: number;
+    let cameraStream: MediaStream | undefined;
+    if (!enabled) {
+      onStatus("HAND CONTROL OFF");
+      return;
+    }
 
     const setup = async () => {
       onStatus("DOWNLOADING AI...");
@@ -443,9 +448,9 @@ const GestureController = ({ onGesture, onMove, onStatus, debugMode }: any) => {
         });
         onStatus("REQUESTING CAMERA...");
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
           if (videoRef.current) {
-            videoRef.current.srcObject = stream;
+            videoRef.current.srcObject = cameraStream;
             videoRef.current.play();
             onStatus("AI READY: SHOW HAND");
             predictWebcam();
@@ -489,8 +494,12 @@ const GestureController = ({ onGesture, onMove, onStatus, debugMode }: any) => {
       }
     };
     setup();
-    return () => cancelAnimationFrame(requestRef);
-  }, [onGesture, onMove, onStatus, debugMode]);
+    return () => {
+      cancelAnimationFrame(requestRef);
+      cameraStream?.getTracks().forEach(track => track.stop());
+      gestureRecognizer?.close();
+    };
+  }, [onGesture, onMove, onStatus, debugMode, enabled]);
 
   return (
     <>
@@ -502,10 +511,11 @@ const GestureController = ({ onGesture, onMove, onStatus, debugMode }: any) => {
 
 // --- App Entry ---
 export default function GrandTreeApp() {
-  const [sceneState, setSceneState] = useState<'CHAOS' | 'FORMED'>('CHAOS');
+  const [sceneState, setSceneState] = useState<'CHAOS' | 'FORMED'>('FORMED');
   const [rotationSpeed, setRotationSpeed] = useState(0);
   const [aiStatus, setAiStatus] = useState("INITIALIZING...");
   const [debugMode, setDebugMode] = useState(false);
+  const [aiEnabled, setAiEnabled] = useState(false);
   const [copied, setCopied] = useState(false);
   const sharePage = async () => {
     const shareData = { title: 'Merry Christmas', text: '送你一棵闪闪发光的圣诞树，愿你平安喜乐！', url: window.location.href };
@@ -534,7 +544,7 @@ export default function GrandTreeApp() {
             <Experience sceneState={sceneState} rotationSpeed={rotationSpeed} />
         </Canvas>
       </div>
-      <GestureController onGesture={setSceneState} onMove={setRotationSpeed} onStatus={setAiStatus} debugMode={debugMode} />
+      <GestureController onGesture={setSceneState} onMove={setRotationSpeed} onStatus={setAiStatus} debugMode={debugMode} enabled={aiEnabled} />
 
       <div style={{ position: 'absolute', top: '7%', left: '50%', transform: 'translateX(-50%)', zIndex: 10, width: 'min(92vw, 680px)', textAlign: 'center', pointerEvents: 'none', color: '#fff8e8', textShadow: '0 2px 24px rgba(255,190,70,.35)' }}>
         <div style={{ color: '#e8c879', fontSize: '10px', letterSpacing: '5px', marginBottom: '10px' }}>A LITTLE MAGIC FOR YOU</div>
@@ -560,6 +570,9 @@ export default function GrandTreeApp() {
 
       {/* UI - Buttons */}
       <div style={{ position: 'absolute', bottom: '30px', right: '40px', zIndex: 10, display: 'flex', gap: '10px' }}>
+        <button onClick={() => setAiEnabled(value => !value)} style={{ padding: '12px 14px', backgroundColor: aiEnabled ? 'rgba(255,215,0,.9)' : 'rgba(0,0,0,.5)', border: '1px solid rgba(232,200,121,.55)', borderRadius: '2px', color: aiEnabled ? '#111' : '#f5dfaa', fontFamily: 'sans-serif', fontSize: '11px', letterSpacing: '1px', cursor: 'pointer', backdropFilter: 'blur(8px)' }}>
+          {aiEnabled ? 'HAND CONTROL ON' : 'HAND CONTROL'}
+        </button>
         <button onClick={sharePage} style={{ padding: '12px 18px', backgroundColor: 'rgba(20,45,30,0.72)', border: '1px solid rgba(232,200,121,.75)', borderRadius: '2px', color: '#f5dfaa', fontFamily: 'sans-serif', fontSize: '12px', letterSpacing: '1px', cursor: 'pointer', backdropFilter: 'blur(8px)' }}>
           {copied ? '✓ LINK COPIED' : '↗ SHARE'}
         </button>
