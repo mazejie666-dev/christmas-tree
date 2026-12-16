@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102d22"/><stop offset="1" stop-color="#03100c"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0ad"/><stop offset="1" stop-color="#bd8730"/></linearGradient></defs>
+<rect width="600" height="760" fill="url(#bg)"/><circle cx="300" cy="270" r="205" fill="none" stroke="#d9b65e" stroke-opacity=".16" stroke-width="2"/>
+<path d="M300 95 190 260h65L150 365h95L115 490h370L355 365h95L345 260h65Z" fill="#0b5535" stroke="#d7b45b" stroke-width="5" stroke-linejoin="round"/>
+<path d="M300 95v395" stroke="#f4d98a" stroke-opacity=".45" stroke-width="4"/>
+<path d="M300 67 313 97l33 4-24 22 7 33-29-16-29 16 7-33-24-22 33-4Z" fill="url(#gold)"/>
+<g fill="#f5d77e"><circle cx="260" cy="250" r="9"/><circle cx="345" cy="300" r="8"/><circle cx="220" cy="365" r="8"/><circle cx="385" cy="410" r="9"/><circle cx="295" cy="445" r="8"/></g>
+<text x="300" y="590" text-anchor="middle" fill="#f3d88f" font-family="Georgia,serif" font-size="42">Merry Christmas</text>
+<text x="300" y="635" text-anchor="middle" fill="#d5c9a8" font-family="sans-serif" font-size="18">A little magic for you</text></svg>
