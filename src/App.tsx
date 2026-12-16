@@ -19,10 +19,7 @@ import { GestureRecognizer, FilesetResolver, DrawingUtils } from "@mediapipe/tas
 // --- 动态生成照片列表 (top.jpg + 1.jpg 到 31.jpg) ---
 const TOTAL_NUMBERED_PHOTOS = 31;
 // 修改：将 top.jpg 加入到数组开头
-const bodyPhotoPaths = [
-  '/photos/top.jpg',
-  ...Array.from({ length: TOTAL_NUMBERED_PHOTOS }, (_, i) => `/photos/${i + 1}.jpg`)
-];
+const bodyPhotoPaths = [`${import.meta.env.BASE_URL}photos/fallback.svg`];
 
 // --- 视觉配置 ---
 const CONFIG = {
@@ -509,6 +506,26 @@ export default function GrandTreeApp() {
   const [rotationSpeed, setRotationSpeed] = useState(0);
   const [aiStatus, setAiStatus] = useState("INITIALIZING...");
   const [debugMode, setDebugMode] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const sharePage = async () => {
+    const shareData = { title: 'Merry Christmas', text: '送你一棵闪闪发光的圣诞树，愿你平安喜乐！', url: window.location.href };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else {
+        await navigator.clipboard.writeText(window.location.href);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2200);
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name !== 'AbortError') {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 2200);
+        } catch { /* Clipboard may be unavailable on non-secure origins. */ }
+      }
+    }
+  };
 
   return (
     <div style={{ width: '100vw', height: '100vh', backgroundColor: '#000', position: 'relative', overflow: 'hidden' }}>
@@ -518,6 +535,12 @@ export default function GrandTreeApp() {
         </Canvas>
       </div>
       <GestureController onGesture={setSceneState} onMove={setRotationSpeed} onStatus={setAiStatus} debugMode={debugMode} />
+
+      <div style={{ position: 'absolute', top: '7%', left: '50%', transform: 'translateX(-50%)', zIndex: 10, width: 'min(92vw, 680px)', textAlign: 'center', pointerEvents: 'none', color: '#fff8e8', textShadow: '0 2px 24px rgba(255,190,70,.35)' }}>
+        <div style={{ color: '#e8c879', fontSize: '10px', letterSpacing: '5px', marginBottom: '10px' }}>A LITTLE MAGIC FOR YOU</div>
+        <div style={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(30px, 5vw, 58px)', lineHeight: 1.05, letterSpacing: '1px' }}>Merry Christmas</div>
+        <div style={{ marginTop: '12px', color: 'rgba(255,248,232,.72)', fontSize: 'clamp(11px, 1.5vw, 14px)', letterSpacing: '2px' }}>愿星光照亮你的冬夜，愿温暖与美好常伴左右</div>
+      </div>
 
       {/* UI - Stats */}
       <div style={{ position: 'absolute', bottom: '30px', left: '40px', color: '#888', zIndex: 10, fontFamily: 'sans-serif', userSelect: 'none' }}>
@@ -537,6 +560,9 @@ export default function GrandTreeApp() {
 
       {/* UI - Buttons */}
       <div style={{ position: 'absolute', bottom: '30px', right: '40px', zIndex: 10, display: 'flex', gap: '10px' }}>
+        <button onClick={sharePage} style={{ padding: '12px 18px', backgroundColor: 'rgba(20,45,30,0.72)', border: '1px solid rgba(232,200,121,.75)', borderRadius: '2px', color: '#f5dfaa', fontFamily: 'sans-serif', fontSize: '12px', letterSpacing: '1px', cursor: 'pointer', backdropFilter: 'blur(8px)' }}>
+          {copied ? '✓ LINK COPIED' : '↗ SHARE'}
+        </button>
         <button onClick={() => setDebugMode(!debugMode)} style={{ padding: '12px 15px', backgroundColor: debugMode ? '#FFD700' : 'rgba(0,0,0,0.5)', border: '1px solid #FFD700', color: debugMode ? '#000' : '#FFD700', fontFamily: 'sans-serif', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', backdropFilter: 'blur(4px)' }}>
            {debugMode ? 'HIDE DEBUG' : '🛠 DEBUG'}
         </button>
